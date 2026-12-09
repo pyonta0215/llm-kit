@@ -16,7 +16,8 @@ export default tseslint.config(
     rules: {
       'no-restricted-syntax': ['error',
         {
-          selector: "MemberExpression[object.name=/^(it|test|describe|suite|bench)$/][property.name=/^(only|skip|skipIf|runIf|todo|fails)$/]",
+          // it.only(…)、it.concurrent.only(…)、it.each(cases).only(…) のように一段深い書き方も止める
+          selector: "MemberExpression[property.name=/^(only|skip|skipIf|runIf|todo|fails)$/]:matches([object.name=/^(it|test|describe|suite|bench)$/], [object.object.name=/^(it|test|describe|suite|bench)$/], [object.callee.object.name=/^(it|test|describe|suite|bench)$/])",
           message: 'テストを飛ばす・絞る書き方は残さない。直すか、消して理由を PR に書く。',
         },
         {
