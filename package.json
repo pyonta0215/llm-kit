@@ -55,12 +55,15 @@
     "build": "rm -rf dist && tsc -p tsconfig.build.json",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
-    "check": "npm run typecheck && npm test && npm run build && git diff --exit-code -- dist"
+    "check": "npm run typecheck && npm run lint && npm test && npm run build && git diff --exit-code -- dist",
+    "lint": "eslint ."
   },
   "devDependencies": {
     "@types/node": "^24",
+    "eslint": "^10.16.0",
     "fast-check": "^4.10.2",
     "typescript": "^5.9.3",
+    "typescript-eslint": "^8.75.0",
     "vitest": "^5.0.5"
   }
 }
