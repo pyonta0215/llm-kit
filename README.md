@@ -9,11 +9,12 @@ LLM の API を呼ぶ機能で繰り返し書いていた処理と、モデル�
 | `@pyonta0215/llm-kit/cost` | 使用量 × 単価の費用計算。単価が分からないモデルを 0 円にしない。実測 / 推定 / 未計測の区別 |
 | `@pyonta0215/llm-kit/budget` | 1回の実行の中の予約・精算の台帳 |
 | `@pyonta0215/llm-kit/catalog` | モデル名と単価の目録（Standard tier）。各行に確かめた日と出典を持つ。Web 検索の1回あたりの単価 |
+| `@pyonta0215/llm-kit/wif` | API キーの代わりに AWS の IAM ロールで OpenAI / Claude を呼ぶ（STS の JWT → 各社のアクセストークンへの交換と使い回し）。`fetch` で呼ぶ利用側のため |
 
 npm には公開していません。git タグで参照します。
 
 ```bash
-npm install github:pyonta0215/llm-kit#v0.3.0
+npm install github:pyonta0215/llm-kit#v0.4.0
 ```
 
 ## research-kit からの移り方
@@ -150,6 +151,36 @@ try {
 - **メモリ上の台帳です。** 1回の実行の中の上限にしか効きません。月額などの上限は、利用側が永続化した支出の合計と、同時に走る実行どうしの排他（条件付き書き込みなど）で守ってください。台帳を「製品全体の月額上限」と呼ばないでください
 - **見積もりが実際より小さければ上限を超えます。** 厳密な上限には、呼び出しごとの費用の上限が事前に決まること（出力トークンとツール呼び出し回数の上限、入力の大きさが分かること）が要ります。Web 検索のように読んだページの量で入力が増える呼び出しでは成り立たないので、上限は「超えにくくする歯止め」として扱ってください
 - 金額は `cost` と同じく請求額ではありません
+
+## wif
+
+API キーの代わりに、AWS の IAM ロールで OpenAI / Claude を呼ぶための道具です（Workload Identity Federation）。公式 SDK を使える場面では SDK の仕組みを使い、これは `fetch` で直接呼ぶ利用側で使います。
+
+```ts
+import * as sts from '@aws-sdk/client-sts'; // 利用側で入れてバンドルする（Lambda 同梱の版には GetWebIdentityToken が無いことがある）
+import { OPENAI_AUDIENCE, openAIFederatedToken, staticBearer, stsWebIdentityMinter } from '@pyonta0215/llm-kit/wif';
+
+const bearer = process.env.OPENAI_IDENTITY_PROVIDER_ID
+  ? openAIFederatedToken({
+      identityProviderId: process.env.OPENAI_IDENTITY_PROVIDER_ID,
+      serviceAccountId: process.env.OPENAI_SERVICE_ACCOUNT_ID!,
+      mint: stsWebIdentityMinter(sts, { audience: OPENAI_AUDIENCE }),
+    })
+  : staticBearer(apiKey);
+
+await fetch('https://api.openai.com/v1/responses', {
+  headers: { authorization: `Bearer ${await bearer.bearerToken()}` }, // 呼ぶたびに取る（期限が近ければ取り直す）
+  // ...
+});
+```
+
+Claude は `claudeFederatedToken({ organizationId, federationRuleId, mint })`（audience は `CLAUDE_AUDIENCE`）。呼ぶときは `authorization: Bearer …` と `anthropic-beta: CLAUDE_OAUTH_BETA` を付け、`x-api-key` は付けません。
+
+- JWT は交換のたびに新しくもらい、使い回しません（Claude は同じ JWT の2回目を断る）
+- アクセストークンは期限の 60 秒前まで使い回し、同時の要求は1回の交換にまとめます。寿命は OpenAI が JWT の残りと同じ（300 秒の JWT で約 5 分）、Claude がルールの寿命と JWT の残り × 2 の短いほう
+- ロールのセッションの残りが JWT の寿命より短いと STS が断るので、そのときだけ 120 秒で1回頼み直します
+- IAM では `sts:GetWebIdentityToken` を、`sts:IdentityTokenAudience` と `sts:DurationSeconds` の条件つきで許可します
+- エラーの文には状態コードと短い符号だけを入れ、JWT・トークン・応答の本文は入れません
 
 ## ここに入れるものの条件
 
