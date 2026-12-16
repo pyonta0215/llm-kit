@@ -29,7 +29,8 @@ const HAIKU_5_5_LONG_CONTEXT: LongContextPricing = { aboveInputTokens: 100_000, 
 const OPENAI_LONG_CONTEXT: LongContextPricing = { aboveInputTokens: 272_000, inputMultiplier: 2, outputMultiplier: 1.5 };
 
 const anthropic = (price: TokenPrice): CatalogEntry => ({ provider: 'anthropic', checkedOn: '2026-11-03', source: ANTHROPIC_PRICING, ...price });
-const openai = (price: TokenPrice): CatalogEntry => ({ provider: 'openai', checkedOn: '2026-11-03', source: OPENAI_PRICING, longContext: OPENAI_LONG_CONTEXT, ...price });
+/** あとから確かめた行は `checkedOn` を渡して、その行の日付だけを変える */
+const openai = (price: TokenPrice & { checkedOn?: string }): CatalogEntry => ({ provider: 'openai', checkedOn: '2026-11-03', source: OPENAI_PRICING, longContext: OPENAI_LONG_CONTEXT, ...price });
 
 export const MODEL_CATALOG: Readonly<Record<string, CatalogEntry>> = Object.freeze({
   'claude-opus-5-5': anthropic({ inputPerMillionUsd: 4, cacheWritePerMillionUsd: 5, cachedInputPerMillionUsd: 0.2, outputPerMillionUsd: 20 }),
@@ -43,6 +44,7 @@ export const MODEL_CATALOG: Readonly<Record<string, CatalogEntry>> = Object.free
   'gpt-6-luna': openai({ inputPerMillionUsd: 0.1, cacheWritePerMillionUsd: 0.125, cachedInputPerMillionUsd: 0.01, outputPerMillionUsd: 0.5 }),
   'gpt-6-sol': openai({ inputPerMillionUsd: 2, cacheWritePerMillionUsd: 2.5, cachedInputPerMillionUsd: 0.2, outputPerMillionUsd: 10 }),
   'gpt-6.1-sol': openai({ inputPerMillionUsd: 2, cacheWritePerMillionUsd: 2.5, cachedInputPerMillionUsd: 0.1, outputPerMillionUsd: 10 }),
+  'gpt-6.2-sol': openai({ checkedOn: '2026-12-16', inputPerMillionUsd: 2, cacheWritePerMillionUsd: 2.5, cachedInputPerMillionUsd: 0.1, outputPerMillionUsd: 10 }),
   'gpt-5.6-luna': openai({ inputPerMillionUsd: 0.2, cacheWritePerMillionUsd: 0.25, cachedInputPerMillionUsd: 0.02, outputPerMillionUsd: 1.2 }),
   'gpt-5.6-terra': openai({ inputPerMillionUsd: 2, cacheWritePerMillionUsd: 2.5, cachedInputPerMillionUsd: 0.2, outputPerMillionUsd: 12 }),
 });
