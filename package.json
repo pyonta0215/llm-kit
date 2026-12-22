@@ -1,6 +1,6 @@
 {
   "name": "@pyonta0215/llm-kit",
-  "version": "0.4.1",
+  "version": "0.4.2",
   "description": "Small helpers for calling LLM APIs: reading text, usage and sources out of Responses API results, JSON extraction, cost/budget accounting that never shows an unmeasured cost as $0, and one catalog of model prices with the date and source of each.",
   "license": "MIT",
   "type": "module",
