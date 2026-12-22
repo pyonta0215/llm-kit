@@ -4,11 +4,12 @@ const OPENAI_PRICING = 'https://developers.openai.com/api/docs/pricing';
 const HAIKU_5_5_LONG_CONTEXT = { aboveInputTokens: 100_000, inputMultiplier: 5, outputMultiplier: 5 };
 /** OpenAI の gpt-6・gpt-5.6 系は、入力が 272K トークンを超えると入力とキャッシュが2倍、出力が1.5倍になる */
 const OPENAI_LONG_CONTEXT = { aboveInputTokens: 272_000, inputMultiplier: 2, outputMultiplier: 1.5 };
+/** あとから確かめた行は `checkedOn` を渡して、その行の日付だけを変える（anthropic・openai とも） */
 const anthropic = (price) => ({ provider: 'anthropic', checkedOn: '2026-11-03', source: ANTHROPIC_PRICING, ...price });
-/** あとから確かめた行は `checkedOn` を渡して、その行の日付だけを変える */
 const openai = (price) => ({ provider: 'openai', checkedOn: '2026-11-03', source: OPENAI_PRICING, longContext: OPENAI_LONG_CONTEXT, ...price });
 export const MODEL_CATALOG = Object.freeze({
     'claude-opus-5-5': anthropic({ inputPerMillionUsd: 4, cacheWritePerMillionUsd: 5, cachedInputPerMillionUsd: 0.2, outputPerMillionUsd: 20 }),
+    'claude-sonnet-5-6': anthropic({ checkedOn: '2026-12-22', inputPerMillionUsd: 2, cacheWritePerMillionUsd: 2.5, cachedInputPerMillionUsd: 0.1, outputPerMillionUsd: 10 }),
     'claude-sonnet-5-5': anthropic({ inputPerMillionUsd: 2, cacheWritePerMillionUsd: 2.5, cachedInputPerMillionUsd: 0.1, outputPerMillionUsd: 10 }),
     'claude-haiku-5-5': anthropic({
         inputPerMillionUsd: 0.1, cacheWritePerMillionUsd: 0.125, cachedInputPerMillionUsd: 0.01, outputPerMillionUsd: 0.5,

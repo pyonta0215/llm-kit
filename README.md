@@ -14,7 +14,7 @@ LLM の API を呼ぶ機能で繰り返し書いていた処理と、モデル�
 npm には公開していません。git タグで参照します。
 
 ```bash
-npm install github:pyonta0215/llm-kit#v0.4.1
+npm install github:pyonta0215/llm-kit#v0.4.2
 ```
 
 ## research-kit からの移り方
